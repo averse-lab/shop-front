@@ -25,6 +25,7 @@ export const CartItem: FC<IProps> = (props) => {
   const { item, lang, setCart, className, dictionary } = props;
   const { merchandise, cost, quantity } = item;
   const { product, selectedOptions } = merchandise;
+  const image = merchandise.image ?? product.featuredImage;
 
   const uniqueSize = selectedOptions.length === 1 && selectedOptions[0].name === "Title";
 
@@ -38,7 +39,7 @@ export const CartItem: FC<IProps> = (props) => {
           alt={`${product.title} photography`}
           className={clsx("h-[120px] w-[120px]", "object-cover object-center")}
           height={120}
-          src={product.featuredImage !== null ? product.featuredImage.url : ""}
+          src={image !== null ? image.url : ""}
           width={120}
         />
       </Link>
@@ -57,12 +58,9 @@ export const CartItem: FC<IProps> = (props) => {
                 {dictionary.product.uniqueSize}
               </p>
             ) : (
-              selectedOptions.map((option) => (
-                <p
-                  className={clsx("font-abhaya text-sm font-light uppercase text-white")}
-                  key={option.value}
-                >{`${option.value}`}</p>
-              ))
+              <p className={clsx("font-abhaya text-sm font-light uppercase text-white")}>
+                {selectedOptions.map((option) => option.value).join(" / ")}
+              </p>
             )}
           </div>
           <p className={clsx("font-abhaya text-sm font-light uppercase text-white")}>

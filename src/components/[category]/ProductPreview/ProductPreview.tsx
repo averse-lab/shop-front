@@ -16,6 +16,8 @@ interface IProps {
   imageUrl: string;
   title: string;
   price: string;
+  /** Shown before the price, e.g. "From" when variants have different prices. */
+  pricePrefix?: string;
   currency: string;
   index: number;
   light: boolean;
@@ -32,6 +34,7 @@ export const ProductPreview: FC<IProps> = (props) => {
     imageUrl,
     title,
     price,
+    pricePrefix,
     currency,
     index,
     light,
@@ -123,6 +126,7 @@ export const ProductPreview: FC<IProps> = (props) => {
               light ? "text-neutral-400" : "text-neutral-600",
             )}
           >
+            {pricePrefix ? `${pricePrefix} ` : null}
             {Number(price).toFixed()} {currency}
           </p>
         </div>

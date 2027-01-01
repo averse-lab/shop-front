@@ -76,6 +76,12 @@ export const ProductsGrid: FC<IProps> = (props) => {
                 light={product.customMetafields.darkFeaturedImage || false}
                 onAnimationEnd={onAnimationEnd}
                 price={product.priceRange.minVariantPrice.amount}
+                pricePrefix={
+                  product.priceRange.minVariantPrice.amount !==
+                  product.priceRange.maxVariantPrice.amount
+                    ? dictionary.product.from
+                    : undefined
+                }
                 productsInViewAtInit={productsInViewAtInit}
                 title={product.title}
               />
