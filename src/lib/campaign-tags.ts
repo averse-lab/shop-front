@@ -25,7 +25,8 @@ const getLandingCampaignTags = (): URLSearchParams | null => {
     }
   });
 
-  return campaignTags.size > 0 ? campaignTags : null;
+  // Not `size`: older Safari and Chrome lack it.
+  return campaignTags.toString() !== "" ? campaignTags : null;
 };
 
 // Read once at load and held in memory only: client-side navigation has usually dropped the
@@ -59,11 +60,16 @@ export const withCampaignTags = (url: string): string => {
 
   const urlWithCampaignTags = new URL(url);
 
-  new URLSearchParams(decodeURIComponent(storedCampaignTags)).forEach((value, tag) => {
-    if (CAMPAIGN_TAGS.includes(tag)) {
-      urlWithCampaignTags.searchParams.set(tag, value);
-    }
-  });
+  try {
+    new URLSearchParams(decodeURIComponent(storedCampaignTags)).forEach((value, tag) => {
+      if (CAMPAIGN_TAGS.includes(tag)) {
+        urlWithCampaignTags.searchParams.set(tag, value);
+      }
+    });
+  } catch {
+    // A cookie that no longer decodes must not get in the way of the checkout.
+    return url;
+  }
 
   return urlWithCampaignTags.toString();
 };

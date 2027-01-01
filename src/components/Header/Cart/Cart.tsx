@@ -76,8 +76,13 @@ export const Cart: FC<IProps> = (props) => {
   const checkoutDisabled = cart === undefined || cart.totalQuantity === 0;
 
   // Runs on pointer down as well as click so that opening the link in a new tab is covered.
+  // Starts from the cart's own URL each time, so nothing added earlier outlives a withdrawn consent.
   const addAttributionToCheckout = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.currentTarget.href = withCampaignTags(withPixelClickId(event.currentTarget.href));
+    if (checkoutDisabled) {
+      return;
+    }
+
+    event.currentTarget.href = withCampaignTags(withPixelClickId(cart.checkoutUrl));
   };
 
   useClickOutsideDetector(cartRef.current, closeCart, cartOpen);
@@ -180,7 +185,7 @@ export const Cart: FC<IProps> = (props) => {
           >
             {/* A plain anchor: `Link` navigates to its `href` prop, ignoring what the handlers add. */}
             <a
-              href={cart?.checkoutUrl ?? ""}
+              href={checkoutDisabled ? undefined : cart.checkoutUrl}
               onClick={addAttributionToCheckout}
               onPointerDown={addAttributionToCheckout}
             >
