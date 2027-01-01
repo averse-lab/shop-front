@@ -3,7 +3,6 @@
 import { FC, MouseEvent, use, useEffect, useRef } from "react";
 
 import { clsx } from "clsx";
-import Link from "next/link";
 
 import { Backdrop } from "@components/Backdrop";
 import { Button } from "@components/ui/button";
@@ -179,13 +178,14 @@ export const Cart: FC<IProps> = (props) => {
             )}
             disabled={checkoutDisabled}
           >
-            <Link
+            {/* A plain anchor: `Link` navigates to its `href` prop, ignoring what the handlers add. */}
+            <a
               href={cart?.checkoutUrl ?? ""}
               onClick={addAttributionToCheckout}
               onPointerDown={addAttributionToCheckout}
             >
               {dictionary.cart.checkout}
-            </Link>
+            </a>
           </Button>
         </div>
       </div>
