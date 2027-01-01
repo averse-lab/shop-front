@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Backdrop } from "@components/Backdrop";
 import { Button } from "@components/ui/button";
 
+import { withCampaignTags } from "@lib/campaign-tags";
 import { useBodyScrollLocker, useClickOutsideDetector, useConsent } from "@lib/hooks";
 import { Dictionary, Locale } from "@lib/i18n/types";
 import { withPixelClickId } from "@lib/meta-pixel";
@@ -76,8 +77,8 @@ export const Cart: FC<IProps> = (props) => {
   const checkoutDisabled = cart === undefined || cart.totalQuantity === 0;
 
   // Runs on pointer down as well as click so that opening the link in a new tab is covered.
-  const addClickIdToCheckout = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.currentTarget.href = withPixelClickId(event.currentTarget.href);
+  const addAttributionToCheckout = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.currentTarget.href = withCampaignTags(withPixelClickId(event.currentTarget.href));
   };
 
   useClickOutsideDetector(cartRef.current, closeCart, cartOpen);
@@ -180,8 +181,8 @@ export const Cart: FC<IProps> = (props) => {
           >
             <Link
               href={cart?.checkoutUrl ?? ""}
-              onClick={addClickIdToCheckout}
-              onPointerDown={addClickIdToCheckout}
+              onClick={addAttributionToCheckout}
+              onPointerDown={addAttributionToCheckout}
             >
               {dictionary.cart.checkout}
             </Link>
