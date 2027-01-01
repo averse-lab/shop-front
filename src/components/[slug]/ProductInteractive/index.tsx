@@ -5,67 +5,84 @@ import { FC, use, useState, useTransition } from "react";
 import { RiExternalLinkLine, RiLoader5Line } from "@remixicon/react";
 import { clsx } from "clsx";
 
-import { checkIsUniqueSize } from "@components/[slug]/ProductInteractive/_internal/ProductInteractive.utils";
+import {
+  Selection,
+  checkIsUniqueSize,
+  getMatchingVariants,
+  getPrice,
+  getSelectionImageUrl,
+  isValueAvailable,
+  selectValue,
+} from "@components/[slug]/ProductInteractive/_internal/ProductInteractive.utils";
 import { addItemAction } from "@components/[slug]/ProductInteractive/_internal/ProductIntercative.actions";
-import { DropdownOption } from "@components/Dropdown/_internal/Dropdown.types";
 import { Dropdown } from "@components/Dropdown/Dropdown";
 import { Button } from "@components/ui/button";
 
 import { Dictionary, Locale } from "@lib/i18n/types";
 import { getPixelContentId, trackPixelEvent } from "@lib/meta-pixel";
-import { Product, ProductVariant } from "@lib/shopify/types";
+import { ProductOption, ProductVariant } from "@lib/shopify/types";
 import { formatPrice } from "@lib/utils";
 
 import { CartContext } from "@contexts/CartContext/CartContext";
+import { ProductGalleryContext } from "@contexts/ProductGalleryContext/ProductGalleryContext";
 
 import { AvailabilityIndicator } from "./AvailabilityIndicator";
 
 const VARIANT_SELECTOR_NAME = "variant-selector";
 
 type IProps = {
+  options: ProductOption[];
   variants: ProductVariant[];
-  minVariantPrice: Product["priceRange"]["minVariantPrice"];
   dictionary: Dictionary;
   shippingDelays: string | null;
   lang: Locale;
 };
 
 export const ProductInteractive: FC<IProps> = (props) => {
-  const { variants, minVariantPrice, dictionary, shippingDelays, lang } = props;
+  const { options, variants, dictionary, shippingDelays, lang } = props;
 
-  const [selectedIndex, setSelectedIndex] = useState<number>();
+  const [selection, setSelection] = useState<Selection>({});
   const [isPending, startTransition] = useTransition();
   const [hasError, setHasError] = useState(false);
   const { setCart, setCartOpen } = use(CartContext) || {};
-
-  const options = variants.map<DropdownOption>((variant) => ({
-    value: variant.id,
-    display: variant.title,
-    disabled: !variant.availableForSale,
-  }));
+  const { setFrontImageUrl } = use(ProductGalleryContext);
 
   const uniqueSize = checkIsUniqueSize(variants);
-  const amount =
-    selectedIndex !== undefined ? variants[selectedIndex].price.amount : minVariantPrice.amount;
-  const currency =
-    selectedIndex !== undefined
-      ? variants[selectedIndex].price.currencyCode
-      : minVariantPrice.currencyCode;
+  const matchingVariants = getMatchingVariants(variants, selection);
+  const missingOptionIndex = uniqueSize
+    ? -1
+    : options.findIndex(({ name }) => selection[name] === undefined);
+  const selectedVariant = missingOptionIndex === -1 ? matchingVariants[0] : undefined;
+  // An unpurchasable combination can only be left by a catalogue inconsistency: fall back to all.
+  const { price, isFrom } = getPrice(matchingVariants.length > 0 ? matchingVariants : variants);
 
-  const updateSelectedIndex = (newSelectedIndex: number) => {
-    setSelectedIndex(newSelectedIndex);
+  const updateSelection = (optionIndex: number, valueIndex: number) => {
+    const newSelection = selectValue(
+      variants,
+      options,
+      selection,
+      optionIndex,
+      options[optionIndex].values[valueIndex],
+    );
+
+    setSelection(newSelection);
+
+    // No image for this selection: leave the gallery as it is.
+    const imageUrl = getSelectionImageUrl(variants, newSelection);
+
+    if (imageUrl !== undefined) {
+      setFrontImageUrl?.(imageUrl);
+    }
   };
 
   const addToCart = () => {
-    const variant = uniqueSize
-      ? variants[0]
-      : selectedIndex !== undefined
-        ? variants[selectedIndex]
-        : undefined;
+    const variant = selectedVariant;
 
     if (variant === undefined) {
-      // No size yet: send the user to the size selector instead of doing nothing.
-      const select = document.getElementById(VARIANT_SELECTOR_NAME) as HTMLSelectElement | null;
+      // Selection incomplete: send the user to the first missing selector instead of doing nothing.
+      const select = document.getElementById(
+        `${VARIANT_SELECTOR_NAME}-${missingOptionIndex}`,
+      ) as HTMLSelectElement | null;
 
       select?.focus();
       try {
@@ -108,36 +125,44 @@ export const ProductInteractive: FC<IProps> = (props) => {
 
   return (
     <>
-      <p className={clsx("text-sm font-light", "mb-6")}>{formatPrice(amount, currency)}</p>
-      <div
-        className={clsx(
-          "mb-8",
-          "flex flex-col gap-6 md:flex-row md:items-center md:justify-between",
-        )}
-      >
+      <p className={clsx("text-sm font-light", "mb-6")}>
+        {isFrom ? `${dictionary.product.from} ` : null}
+        {formatPrice(price.amount, price.currencyCode)}
+      </p>
+      <div className={clsx("mb-8", "flex flex-col gap-6")}>
         {uniqueSize ? (
           <p className='font-medium'>{dictionary.product.uniqueSize}</p>
         ) : (
-          <Dropdown
-            className={clsx("basis-1/2")}
-            name={VARIANT_SELECTOR_NAME}
-            onChange={updateSelectedIndex}
-            options={options}
-            placeholder={dictionary.product.size}
-            selectedIndex={selectedIndex}
-          />
+          <>
+            {options.map((option, optionIndex) => {
+              const selectedValueIndex = option.values.indexOf(selection[option.name] ?? "");
+
+              return (
+                <Dropdown
+                  key={option.id}
+                  name={`${VARIANT_SELECTOR_NAME}-${optionIndex}`}
+                  onChange={(valueIndex) => updateSelection(optionIndex, valueIndex)}
+                  options={option.values.map((value) => ({
+                    value,
+                    display: value,
+                    disabled: !isValueAvailable(variants, options, selection, optionIndex, value),
+                  }))}
+                  placeholder={option.name}
+                  selectedIndex={selectedValueIndex !== -1 ? selectedValueIndex : undefined}
+                />
+              );
+            })}
+            <a
+              className={clsx("flex items-center gap-2 self-start", "font-abhaya text-sm")}
+              href={`/manual/${lang}/manual.pdf`}
+              rel='noopener noreferrer'
+              target='_blank'
+            >
+              {dictionary.product.sizeGuide}
+              <RiExternalLinkLine size={20} />
+            </a>
+          </>
         )}
-        {!uniqueSize ? (
-          <a
-            className={clsx("flex items-center gap-2", "font-abhaya text-sm")}
-            href={`/manual/${lang}/manual.pdf`}
-            rel='noopener noreferrer'
-            target='_blank'
-          >
-            {dictionary.product.sizeGuide}
-            <RiExternalLinkLine size={20} />
-          </a>
-        ) : null}
       </div>
       <Button className={clsx("w-full", "gap-2")} onClick={addToCart}>
         {isPending ? (
@@ -145,8 +170,8 @@ export const ProductInteractive: FC<IProps> = (props) => {
             {dictionary.product.addingToCart}
             <RiLoader5Line className={clsx("animate-spin")} />
           </>
-        ) : !uniqueSize && selectedIndex === undefined ? (
-          dictionary.product.selectSize
+        ) : missingOptionIndex !== -1 ? (
+          `${dictionary.product.select} ${options[missingOptionIndex].name}`
         ) : (
           dictionary.product.addToCart
         )}

@@ -39,6 +39,9 @@ const cartFragment = gql`
                 name
                 value
               }
+              image {
+                ...image
+              }
               product {
                 ...product
               }

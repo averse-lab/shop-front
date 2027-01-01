@@ -64,11 +64,11 @@
     }
   },
   "product": {
-    "size": "Size",
     "origin": "Designed in Paris, Made in France",
     "sizeGuide": "Size guide",
     "addToCart": "Add to cart",
-    "selectSize": "Select a size",
+    "select": "Select:",
+    "from": "From",
     "addingToCart": "Adding to cart",
     "madeToOrder": "Note that all products are made to order.",
     "notInStock": "Please refer to the general terms and conditions of sale for production and delivery time.",

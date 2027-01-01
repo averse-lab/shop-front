@@ -78,6 +78,9 @@ const productFragment = gql`
             amount
             currencyCode
           }
+          image {
+            ...image
+          }
         }
       }
     }

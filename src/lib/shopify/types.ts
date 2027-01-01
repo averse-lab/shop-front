@@ -27,6 +27,7 @@ export type CartItem = {
       name: string;
       value: string;
     }[];
+    image: Image | null;
     product: Product;
   };
 };
@@ -100,6 +101,7 @@ export type ProductVariant = {
     value: string;
   }[];
   price: Money;
+  image: Image | null;
 };
 
 export type Policy = {
