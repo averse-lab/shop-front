@@ -3,11 +3,11 @@
 import { FC, MouseEvent, use, useEffect, useRef } from "react";
 
 import { clsx } from "clsx";
-import Link from "next/link";
 
 import { Backdrop } from "@components/Backdrop";
 import { Button } from "@components/ui/button";
 
+import { withCampaignTags } from "@lib/campaign-tags";
 import { useBodyScrollLocker, useClickOutsideDetector, useConsent } from "@lib/hooks";
 import { Dictionary, Locale } from "@lib/i18n/types";
 import { withPixelClickId } from "@lib/meta-pixel";
@@ -76,8 +76,13 @@ export const Cart: FC<IProps> = (props) => {
   const checkoutDisabled = cart === undefined || cart.totalQuantity === 0;
 
   // Runs on pointer down as well as click so that opening the link in a new tab is covered.
-  const addClickIdToCheckout = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.currentTarget.href = withPixelClickId(event.currentTarget.href);
+  // Starts from the cart's own URL each time, so nothing added earlier outlives a withdrawn consent.
+  const addAttributionToCheckout = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (checkoutDisabled) {
+      return;
+    }
+
+    event.currentTarget.href = withCampaignTags(withPixelClickId(cart.checkoutUrl));
   };
 
   useClickOutsideDetector(cartRef.current, closeCart, cartOpen);
@@ -178,13 +183,14 @@ export const Cart: FC<IProps> = (props) => {
             )}
             disabled={checkoutDisabled}
           >
-            <Link
-              href={cart?.checkoutUrl ?? ""}
-              onClick={addClickIdToCheckout}
-              onPointerDown={addClickIdToCheckout}
+            {/* A plain anchor: `Link` navigates to its `href` prop, ignoring what the handlers add. */}
+            <a
+              href={checkoutDisabled ? undefined : cart.checkoutUrl}
+              onClick={addAttributionToCheckout}
+              onPointerDown={addAttributionToCheckout}
             >
               {dictionary.cart.checkout}
-            </Link>
+            </a>
           </Button>
         </div>
       </div>
