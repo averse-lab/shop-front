@@ -13,6 +13,11 @@ export const MetaPixel: FC = () => {
   const pathname = usePathname();
 
   useEffect(() => {
+    // Still hydrating: the choice cannot be read yet, and must not be taken for a refusal.
+    if (consent === undefined) {
+      return;
+    }
+
     if (consent === "granted") {
       storePendingCampaignTags();
       trackPixelEvent("PageView");
