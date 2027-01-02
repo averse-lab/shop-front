@@ -79,6 +79,7 @@
     "backToShop": ">> Back to shop"
   },
   "cart": {
+    "title": "Your cart",
     "taxes": "Taxes",
     "shipping": "Shipping",
     "shippingHint": "Calculated after checkout",
@@ -87,6 +88,7 @@
     "empty": "Your cart is empty",
     "decreaseQuantity": "Decrease quantity",
     "increaseQuantity": "Increase quantity",
+    "remove": "Remove",
     "error": "Something went wrong. Please try again."
   },
   "materials": {

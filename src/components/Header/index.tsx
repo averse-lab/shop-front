@@ -1,15 +1,11 @@
-"use client";
-
-import { FC, use } from "react";
+import { FC } from "react";
 
 import { clsx } from "clsx";
 import Link from "next/link";
 
-import { Logo } from "@components/icons/Logo/Logo";
+import { Monogram } from "@components/icons/Monogram/Monogram";
 
 import { Dictionary, Locale } from "@lib/i18n/types";
-
-import { HeaderContext } from "@contexts/HeaderContext/HeaderContext";
 
 import { BurgerMenu } from "./BurgerMenu/BurgerMenu";
 import { Cart } from "./Cart/Cart";
@@ -23,29 +19,23 @@ export const Header: FC<IProps> = (props) => {
   const { dictionary, lang } = props;
   const { averseHomeAriaLabel } = dictionary.header;
 
-  const { headerBgColor } = use(HeaderContext);
-
   return (
     <header
       className={clsx(
         "fixed z-20",
-        "w-full px-6 py-4",
+        "h-14 w-full px-6 md:h-16",
         "grid grid-cols-3 items-center",
-        headerBgColor === "white"
-          ? "border-b border-neutral-200 bg-white"
-          : headerBgColor === "black"
-            ? "bg-black"
-            : "bg-transparent",
+        "border-b border-neutral-200 bg-white",
       )}
     >
       <BurgerMenu className={clsx("justify-self-start")} dictionary={dictionary} lang={lang} />
       <Link
         aria-label={averseHomeAriaLabel}
-        className={clsx("justify-self-center")}
+        className={clsx("justify-self-center", "text-black")}
         href={`/${lang}`}
         hrefLang={lang}
       >
-        <Logo className={clsx("h-10 w-10 md:h-16 md:w-16")} />
+        <Monogram className={clsx("h-6 w-auto md:h-7")} />
       </Link>
       <Cart className={clsx("justify-self-end")} dictionary={dictionary} lang={lang} />
     </header>

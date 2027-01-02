@@ -3,7 +3,6 @@ import { FC } from "react";
 import clsx from "clsx";
 import Image from "next/image";
 
-import { HeaderContextInitializer } from "@components/HeaderContextInitializer";
 import { VideoPlayer } from "@components/VideoPlayer";
 
 import { getMuxPlaceholder } from "@lib/mux/utils";
@@ -44,21 +43,10 @@ export const MiscPageTemplate: FC<Props> = async (props) => {
 
   return (
     <>
-      <HeaderContextInitializer
-        cartBtnColor='white'
-        cartBtnIcnColor='white'
-        headerBgColor='transparent'
-        logoColor='white'
-        logoType='plain'
-        logoVisible={false}
-        menuBgColor='black'
-        menuBtnColor='white'
-        menuBtnIcnColor='white'
-      />
       <div className={clsx("min-h-screen px-6 py-4", "flex flex-col", "bg-black")}>
         <div
           className={clsx(
-            "m-auto mt-[72px] md:mt-[96px]",
+            "m-auto",
             "lg:max-w-[450px]",
             "flex flex-1 flex-col items-center justify-center",
             "text-left text-white",

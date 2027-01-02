@@ -5,7 +5,6 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProductsGrid } from "@components/[category]/ProductsGrid/ProductsGrid";
-import { HeaderContextInitializer } from "@components/HeaderContextInitializer";
 
 import { Locale } from "@lib/i18n/types";
 import { getDictionary } from "@lib/i18n/utils";
@@ -89,20 +88,9 @@ const CategoryPage: FC<Props> = async (props) => {
 
   return (
     <div className='min-h-screen bg-white'>
-      <HeaderContextInitializer
-        cartBtnColor='white'
-        cartBtnIcnColor='white'
-        headerBgColor='black'
-        logoColor='white'
-        logoType='typographic'
-        logoVisible
-        menuBgColor='black'
-        menuBtnColor='white'
-        menuBtnIcnColor='white'
-      />
       <ProductsGrid
         categoryUrlSegment={categoryUrlSegment}
-        className={clsx("relative z-0", "mt-[72px] md:mb-[32px] md:mt-[128px] lg:mt-[178px]")}
+        className={clsx("relative z-0", "md:mb-[32px] md:mt-[32px] lg:mt-[82px]")}
         dictionary={dictionary}
         lang={lang}
         products={products}

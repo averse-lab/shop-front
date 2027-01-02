@@ -4,7 +4,6 @@ import { clsx } from "clsx";
 import { Metadata } from "next";
 import Link from "next/link";
 
-import { HeaderContextInitializer } from "@components/HeaderContextInitializer";
 import { FullLogo } from "@components/Home/FullLogo/FullLogo";
 import { ShopItem } from "@components/Home/ShopItem/ShopItem";
 import { Button } from "@components/ui/button";
@@ -78,18 +77,7 @@ const HomePage: FC<IProps> = async (props) => {
   });
 
   return (
-    <div className='bg-white md:mt-[96px]'>
-      <HeaderContextInitializer
-        cartBtnColor='white'
-        cartBtnIcnColor='white'
-        headerBgColor='black'
-        logoColor='white'
-        logoType='typographic'
-        logoVisible
-        menuBgColor='black'
-        menuBtnColor='white'
-        menuBtnIcnColor='white'
-      />
+    <div className='bg-white'>
       <section
         className={clsx(
           "relative z-0",
