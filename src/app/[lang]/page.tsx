@@ -88,7 +88,6 @@ const HomePage: FC<IProps> = async (props) => {
           "md:aspect-video",
           "md:container",
           "h-[90vh] md:h-auto",
-          "mt-3",
         )}
       >
         <VideoPlayer
@@ -103,9 +102,16 @@ const HomePage: FC<IProps> = async (props) => {
           )}
         >
           <FullLogo className='mb-10 w-full' />
-          <Button asChild className='w-full'>
+          <Button
+            asChild
+            className={clsx(
+              "w-full",
+              "text-black hover:text-black",
+              "after:border-white after:bg-white hover:after:bg-white",
+            )}
+          >
             <Link href={`/${lang}/${PAGES.shop.url}/${CATEGORIES.allProducts.url}`}>
-              [ {enterWebsite} ]
+              {enterWebsite}
             </Link>
           </Button>
         </div>
