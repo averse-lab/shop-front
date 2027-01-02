@@ -68,6 +68,7 @@
     "backToShop": ">> Retour à la boutique"
   },
   "cart": {
+    "title": "Votre panier",
     "taxes": "Taxes",
     "shipping": "Livraison",
     "shippingHint": "Calculée lors de la commande",
@@ -76,6 +77,7 @@
     "empty": "Votre panier est vide",
     "decreaseQuantity": "Diminuer la quantité",
     "increaseQuantity": "Augmenter la quantité",
+    "remove": "Retirer",
     "error": "Une erreur est survenue. Veuillez réessayer."
   },
   "contact": {

@@ -13,10 +13,8 @@ import { MetaPixel } from "@components/MetaPixel/MetaPixel";
 import { AbhayaLibre, Inter } from "@lib/fonts";
 import { Dictionary, Locale } from "@lib/i18n/types";
 import { META_PIXEL_ID } from "@lib/meta-pixel";
-import { combineProviders } from "@lib/utils";
 
 import { CartContextProvider } from "@contexts/CartContext/CartContext";
-import { HeaderContextProvider } from "@contexts/HeaderContext/HeaderContext";
 
 type IProps = {
   lang: Locale;
@@ -25,7 +23,6 @@ type IProps = {
 
 export const BaseLayout: FC<IProps> = (props) => {
   const { lang, dictionary, children } = props;
-  const AppProvider = combineProviders([CartContextProvider, HeaderContextProvider]);
 
   const isInMaintenanceMode = process.env.IS_IN_MAINTENANCE === "true";
 
@@ -54,11 +51,13 @@ export const BaseLayout: FC<IProps> = (props) => {
       >
         <SpeedInsights />
         <Analytics />
-        <AppProvider>
+        <CartContextProvider>
           <Header dictionary={dictionary} lang={lang} />
-          <main className={clsx("flex grow flex-col", "bg-black")}>{children}</main>
+          <main className={clsx("flex grow flex-col", "pt-14 md:pt-16", "bg-black")}>
+            {children}
+          </main>
           <Footer dictionary={dictionary} lang={lang} />
-        </AppProvider>
+        </CartContextProvider>
         <MetaPixel />
         <CookieConsent dictionary={dictionary} lang={lang} />
       </body>

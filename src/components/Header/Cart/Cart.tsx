@@ -19,7 +19,6 @@ import { getCartAction } from "./_internal/Cart.actions";
 import s from "./_internal/Cart.module.scss";
 import { CartButton } from "./CartButton/CartButton";
 import { CartItem } from "./CartItem/CartItem";
-import { SummaryItem } from "./SummaryItem/SummaryItem";
 
 interface IProps {
   className?: string;
@@ -73,7 +72,8 @@ export const Cart: FC<IProps> = (props) => {
     setCartOpen(false);
   };
 
-  const checkoutDisabled = cart === undefined || cart.totalQuantity === 0;
+  const hasItems = cart !== undefined && cart.totalQuantity !== 0;
+  const checkoutDisabled = !hasItems;
 
   // Runs on pointer down as well as click so that opening the link in a new tab is covered.
   // Starts from the cart's own URL each time, so nothing added earlier outlives a withdrawn consent.
@@ -86,6 +86,24 @@ export const Cart: FC<IProps> = (props) => {
   };
 
   useClickOutsideDetector(cartRef.current, closeCart, cartOpen);
+
+  useEffect(() => {
+    if (!cartOpen || !setCartOpen) {
+      return;
+    }
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setCartOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [cartOpen, setCartOpen]);
   useBodyScrollLocker(cartOpen);
 
   return (
@@ -93,93 +111,99 @@ export const Cart: FC<IProps> = (props) => {
       <Backdrop activate={cartOpen} />
       <CartButton
         ariaLabel={openCartAriaLabel}
-        className={clsx(
-          className,
-          "lg:[&:hover+div]:translate-x-[calc(100%-8px)]",
-          cartOpen && "lg:[&:hover+div]:!-translate-x-2",
-        )}
+        className={className}
         onClick={openCart}
         quantity={cart?.totalQuantity}
       />
       <div
         className={clsx(
-          "fixed right-0 top-0 z-20 md:top-2",
-          "h-dvh w-screen px-6 pb-4 pt-6 md:h-auto md:max-h-[70vh] md:w-[450px] md:p-6",
-          "flex flex-col justify-between gap-6",
-          "bg-black backdrop-blur transition-all duration-500 ease-in-out",
-          cartOpen ? "opacity-100 md:-translate-x-2" : "translate-x-full opacity-0",
+          "fixed right-0 top-0 z-20",
+          "h-dvh w-screen md:w-[440px]",
+          "flex flex-col",
+          "border-neutral-200 bg-white text-black md:border-l",
+          "transition-all duration-500 ease-in-out",
+          cartOpen ? "opacity-100" : "translate-x-full opacity-0",
         )}
         ref={cartRef}
       >
-        <div className={clsx("flex flex-1 flex-col gap-6", "overflow-hidden")}>
-          <button
-            aria-label={closeCartAriaLabel}
-            className={clsx(
-              s["cart__close-btn"],
-              "p-2 lg:p-1",
-              "absolute left-5 top-5",
-              "transition-all duration-200 ease-out",
-            )}
-            onClick={closeCart}
-          >
-            <svg
-              className={clsx("h-6 w-6", "transition-all duration-200 ease-out")}
-              fill='none'
-              height='21'
-              width='22'
-              xmlns='http://www.w3.org/2000/svg'
-            >
-              <path d='m2.414 1.586 18 18M1.586 19.586l18-18' stroke='white' strokeWidth='4' />
-            </svg>
-          </button>
-          {cart !== undefined && cart.totalQuantity !== 0 && setCart !== undefined ? (
-            <div
-              className={clsx(
-                s["cart__items-wrapper"],
-                "mt-14",
-                "flex flex-1 flex-col gap-4",
-                "overflow-y-scroll",
-              )}
-            >
-              {cart.lines.map((item) => (
-                <CartItem
-                  dictionary={dictionary}
-                  item={item}
-                  key={item.id}
-                  lang={lang}
-                  setCart={setCart}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className={clsx("flex flex-1 items-center justify-center")}>
-              <p className={clsx("md:py-40", "md:mt-4", "text-white")}>{dictionary.cart.empty}</p>
-            </div>
+        <div
+          className={clsx(
+            "h-14 shrink-0 px-6 md:h-16",
+            "flex items-center justify-between",
+            "border-b border-neutral-200",
           )}
+        >
+          <p className={clsx("text-base uppercase")}>
+            {dictionary.cart.title}
+            {hasItems ? (
+              <span className={clsx("ml-2", "text-neutral-500")}>({cart.totalQuantity})</span>
+            ) : null}
+          </p>
+          <Button
+            aria-label={closeCartAriaLabel}
+            className={clsx("text-black")}
+            onClick={closeCart}
+            size='icon'
+            variant='flat'
+          >
+            <svg fill='none' height='18' width='18' xmlns='http://www.w3.org/2000/svg'>
+              <path d='m.5.5 17 17M.5 17.5l17-17' stroke='currentColor' strokeWidth='1' />
+            </svg>
+          </Button>
         </div>
-        <div className={clsx("flex flex-col gap-6")}>
-          {cart !== undefined ? (
-            <div className={clsx("flex flex-col gap-4")}>
-              <SummaryItem
-                metric={dictionary.cart.shipping}
-                value={dictionary.cart.shippingHint}
-                variant='shipping'
+        {hasItems && setCart !== undefined ? (
+          <div
+            className={clsx(
+              s["cart__items-wrapper"],
+              "flex-1 px-6",
+              "flex flex-col divide-y divide-neutral-200",
+              "overflow-y-auto",
+            )}
+          >
+            {cart.lines.map((item) => (
+              <CartItem
+                className={clsx("py-5")}
+                dictionary={dictionary}
+                item={item}
+                key={item.id}
+                lang={lang}
+                setCart={setCart}
               />
-              <SummaryItem
-                metric={dictionary.cart.total}
-                value={formatPrice(
-                  cart.cost.totalAmount.amount,
-                  cart.cost.totalAmount.currencyCode,
-                )}
-                variant='total'
-              />
-            </div>
+            ))}
+          </div>
+        ) : (
+          <div className={clsx("flex flex-1 items-center justify-center", "px-6")}>
+            <p>{dictionary.cart.empty}</p>
+          </div>
+        )}
+        <div
+          className={clsx(
+            "shrink-0 px-6 pb-6 pt-5",
+            "flex flex-col gap-3",
+            "border-t border-neutral-200",
+          )}
+        >
+          {hasItems ? (
+            <>
+              <p className={clsx("font-abhaya text-sm text-neutral-500")}>
+                {dictionary.product.madeToOrder}
+              </p>
+              <div className={clsx("flex items-baseline justify-between", "text-base uppercase")}>
+                <p>{dictionary.cart.total}</p>
+                <p>
+                  {formatPrice(cart.cost.totalAmount.amount, cart.cost.totalAmount.currencyCode)}
+                </p>
+              </div>
+              <p className={clsx("font-abhaya text-sm text-neutral-500")}>
+                {dictionary.cart.shipping} · {dictionary.cart.shippingHint}
+              </p>
+            </>
           ) : null}
           <Button
             asChild
             className={clsx(
-              "w-full text-black hover:text-black",
-              "after:border-white after:bg-white hover:after:bg-white",
+              "mt-2 w-full text-white hover:text-white",
+              "after:border-black after:bg-black hover:after:bg-black",
             )}
             disabled={checkoutDisabled}
           >

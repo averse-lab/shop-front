@@ -96,7 +96,7 @@ export const ProductsGrid: FC<IProps> = (props) => {
               <FilterSelector
                 className={clsx(
                   // Mobile: sticky inside the page so it rests above the footer instead of covering it.
-                  "sticky bottom-2 z-10 mx-2 mb-2 mt-2 lg:fixed lg:bottom-auto lg:left-0 lg:right-0 lg:top-[96px] lg:m-0 lg:w-screen",
+                  "sticky bottom-2 z-10 mx-2 mb-2 mt-2 lg:fixed lg:bottom-auto lg:left-0 lg:right-0 lg:top-16 lg:m-0 lg:w-screen",
                   "transition-all duration-200 ease-out lg:translate-y-0",
                 )}
                 filters={filters}

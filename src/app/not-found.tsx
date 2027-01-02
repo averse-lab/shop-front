@@ -6,7 +6,6 @@ import Link from "next/link";
 import { ABOUT_VIDEO } from "@averse/app/[lang]/about/_internal/AboutPage.constants";
 
 import { BaseLayout } from "@components/BaseLayout/BaseLayout";
-import { HeaderContextInitializer } from "@components/HeaderContextInitializer";
 import { Button } from "@components/ui/button";
 import { VideoPlayer } from "@components/VideoPlayer";
 
@@ -24,17 +23,6 @@ const NotFound: FC = async () => {
   return (
     <>
       <BaseLayout dictionary={dictionary} lang='en'>
-        <HeaderContextInitializer
-          cartBtnColor='white'
-          cartBtnIcnColor='white'
-          headerBgColor='transparent'
-          logoColor='white'
-          logoType='typographic'
-          logoVisible
-          menuBgColor='black'
-          menuBtnColor='white'
-          menuBtnIcnColor='white'
-        />
         <div
           className={clsx(
             "min-h-dvh px-6 py-8 lg:px-12",

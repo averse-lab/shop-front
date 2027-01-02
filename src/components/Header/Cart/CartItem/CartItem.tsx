@@ -1,4 +1,6 @@
-import { FC } from "react";
+"use client";
+
+import { FC, useState, useTransition } from "react";
 
 import { clsx } from "clsx";
 import Link from "next/link";
@@ -11,6 +13,10 @@ import { Cart, CartItem as ShopifyCartItem } from "@lib/shopify/types";
 import { StateSetter } from "@lib/types";
 import { formatPrice } from "@lib/utils";
 
+import {
+  removeItem,
+  updateItemQuantity,
+} from "./QuantitySelector/_internal/QuantitySelector.actions";
 import { QuantitySelector } from "./QuantitySelector/QuantitySelector";
 
 type IProps = {
@@ -26,55 +32,95 @@ export const CartItem: FC<IProps> = (props) => {
   const { merchandise, cost, quantity } = item;
   const { product, selectedOptions } = merchandise;
   const image = merchandise.image ?? product.featuredImage;
+  const productHref = `/${lang}/${PAGES.shop.url}/${product.productType}/${product.handle}`;
 
   const uniqueSize = selectedOptions.length === 1 && selectedOptions[0].name === "Title";
 
+  const [isPending, startTransition] = useTransition();
+  const [hasError, setHasError] = useState(false);
+
+  const changeQuantity = (newQuantity: number) => {
+    startTransition(async () => {
+      const cart =
+        newQuantity === 0
+          ? await removeItem(item.id)
+          : await updateItemQuantity({
+              lineId: item.id,
+              variantId: merchandise.id,
+              quantity: newQuantity,
+            });
+
+      if (cart instanceof Error) {
+        setHasError(true);
+        return;
+      }
+
+      setHasError(false);
+      setCart(cart);
+    });
+  };
+
   return (
-    <div className={clsx(className, "flex items-center gap-3")}>
-      <Link
-        href={`/${lang}/${PAGES.shop.url}/${product.productType}/${product.handle}`}
-        hrefLang={lang}
-      >
-        <ShopifyImage
-          alt={`${product.title} photography`}
-          className={clsx("h-[120px] w-[120px]", "object-cover object-center")}
-          height={120}
-          src={image !== null ? image.url : ""}
-          width={120}
-        />
-      </Link>
-      <div className={clsx("flex flex-col items-start gap-3", "h-full p-1")}>
-        <div className={clsx("flex flex-col")}>
-          <Link
-            className={clsx("font-bold uppercase text-white")}
-            href={`/${lang}/${PAGES.shop.url}/${product.productType}/${product.handle}`}
-            hrefLang={lang}
-          >
-            {product.title}
-          </Link>
-          <div className={clsx("flex items-center")}>
-            {uniqueSize ? (
-              <p className={clsx("font-abhaya text-sm font-light uppercase text-white")}>
-                {dictionary.product.uniqueSize}
+    <div className={clsx(className, "flex flex-col gap-1")}>
+      <div className={clsx("flex gap-4")}>
+        <Link className={clsx("shrink-0")} href={productHref} hrefLang={lang}>
+          <ShopifyImage
+            alt={`${product.title} photography`}
+            className={clsx("h-24 w-24 md:h-[120px] md:w-[120px]", "object-cover object-center")}
+            height={120}
+            src={image !== null ? image.url : ""}
+            width={120}
+          />
+        </Link>
+        <div className={clsx("flex min-w-0 flex-1 flex-col justify-between gap-3")}>
+          <div className={clsx("flex items-start justify-between gap-4")}>
+            <div className={clsx("flex min-w-0 flex-col")}>
+              <Link
+                className={clsx(
+                  "text-sm uppercase text-black md:text-base",
+                  "[overflow-wrap:anywhere]",
+                )}
+                href={productHref}
+                hrefLang={lang}
+              >
+                {product.title}
+              </Link>
+              <p className={clsx("font-abhaya text-sm font-light uppercase text-black")}>
+                {uniqueSize
+                  ? dictionary.product.uniqueSize
+                  : selectedOptions.map((option) => option.value).join(" / ")}
               </p>
-            ) : (
-              <p className={clsx("font-abhaya text-sm font-light uppercase text-white")}>
-                {selectedOptions.map((option) => option.value).join(" / ")}
-              </p>
-            )}
+            </div>
+            <p className={clsx("shrink-0", "text-sm uppercase text-black md:text-base")}>
+              {formatPrice(cost.totalAmount.amount, cost.totalAmount.currencyCode)}
+            </p>
           </div>
-          <p className={clsx("font-abhaya text-sm font-light uppercase text-white")}>
-            {formatPrice(cost.totalAmount.amount, cost.totalAmount.currencyCode)}
-          </p>
+          <div className={clsx("flex items-end justify-between gap-4")}>
+            <button
+              className={clsx(
+                "font-abhaya text-sm text-neutral-500 underline underline-offset-2",
+                "disabled:opacity-50 lg:hover:text-black",
+              )}
+              disabled={isPending}
+              onClick={() => changeQuantity(0)}
+              type='button'
+            >
+              {dictionary.cart.remove}
+            </button>
+            <QuantitySelector
+              dictionary={dictionary}
+              onChange={changeQuantity}
+              pending={isPending}
+              quantity={quantity}
+            />
+          </div>
         </div>
-        <QuantitySelector
-          dictionary={dictionary}
-          lineId={item.id}
-          quantity={quantity}
-          setCart={setCart}
-          variantId={item.merchandise.id}
-        />
       </div>
+      {hasError ? (
+        <p className={clsx("font-abhaya text-sm text-black")} role='alert'>
+          {dictionary.cart.error}
+        </p>
+      ) : null}
     </div>
   );
 };

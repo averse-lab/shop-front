@@ -4,7 +4,6 @@ import { clsx } from "clsx";
 import { Metadata } from "next";
 import Image from "next/image";
 
-import { HeaderContextInitializer } from "@components/HeaderContextInitializer";
 import { VideoPlayer } from "@components/VideoPlayer";
 
 import { Locale } from "@lib/i18n/types";
@@ -79,21 +78,10 @@ const AboutPage: FC<IProps> = async (props) => {
 
   return (
     <>
-      <HeaderContextInitializer
-        cartBtnColor='white'
-        cartBtnIcnColor='white'
-        headerBgColor='transparent'
-        logoColor='white'
-        logoType='plain'
-        logoVisible={false}
-        menuBgColor='black'
-        menuBtnColor='white'
-        menuBtnIcnColor='white'
-      />
       <div className={clsx("min-h-screen px-6 py-4", "flex flex-col", "bg-black")}>
         <div
           className={clsx(
-            "m-auto mt-[72px] md:mt-[96px]",
+            "m-auto",
             "lg:max-w-[450px]",
             "flex flex-1 flex-col items-center justify-center",
             "text-left text-white",

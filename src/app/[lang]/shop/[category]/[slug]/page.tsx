@@ -9,7 +9,6 @@ import { ProductGallery } from "@components/[slug]/ProductGallery";
 import { ProductInteractive } from "@components/[slug]/ProductInteractive";
 import { ProductSlide } from "@components/[slug]/ProductSlide";
 import { ProductViewTracker } from "@components/[slug]/ProductViewTracker";
-import { HeaderContextInitializer } from "@components/HeaderContextInitializer";
 import { VideoPlayer } from "@components/VideoPlayer";
 
 import { Locale } from "@lib/i18n/types";
@@ -110,32 +109,12 @@ const ProductPage: FC<IProps> = async (props) => {
 
   return (
     <div className='bg-white'>
-      {/* Mobile: solid black shop header (legible over any slide). Desktop: transparent. */}
-      <HeaderContextInitializer
-        cartBtnColor='white'
-        cartBtnIcnColor='white'
-        desktop={{
-          cartBtnColor: "black",
-          cartBtnIcnColor: "black",
-          headerBgColor: "transparent",
-          logoColor: "black",
-          logoType: "plain",
-          menuBtnIcnColor: "black",
-        }}
-        headerBgColor='black'
-        logoColor='white'
-        logoType='typographic'
-        logoVisible
-        menuBgColor='black'
-        menuBtnColor='white'
-        menuBtnIcnColor='white'
-      />
       <ProductViewTracker
         price={product.priceRange.minVariantPrice}
         productId={product.id}
         title={product.title}
       />
-      <div className={clsx("mt-[72px] lg:container md:mt-24 lg:mb-8", "flex flex-col lg:flex-row")}>
+      <div className={clsx("lg:container lg:mb-8", "flex flex-col lg:flex-row")}>
         <ProductGalleryContextProvider>
           <ProductGallery
             className={clsx(
@@ -168,8 +147,8 @@ const ProductPage: FC<IProps> = async (props) => {
           </ProductGallery>
           <div
             className={clsx(
-              "lg:sticky lg:top-0",
-              "px-6 py-4 lg:h-screen",
+              "lg:sticky lg:top-16",
+              "px-6 py-4 lg:h-[calc(100vh-4rem)]",
               "flex lg:basis-1/2 lg:flex-col lg:items-center lg:justify-center",
             )}
           >
@@ -214,7 +193,7 @@ const ProductPage: FC<IProps> = async (props) => {
         </ProductGalleryContextProvider>
       </div>
       {/* {isProductWithSingleAdditionalVideo(product) && (
-        <AdditionalVideosObserver
+        <div
           className={clsx(
             "px-6 py-8 lg:min-h-dvh lg:px-12",
             "flex flex-col items-center gap-8 lg:justify-center lg:gap-24",
@@ -230,7 +209,7 @@ const ProductPage: FC<IProps> = async (props) => {
             description={product.customMetafields.additionalDescription}
             playbackId={product.customMetafields.additionalDescriptionVideoId}
           />
-        </AdditionalVideosObserver>
+        </div>
       )} */}
     </div>
   );
